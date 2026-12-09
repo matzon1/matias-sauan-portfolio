@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "title": "Design System: Matias Sauan — The Climb",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "neutral", "displayName": "Plum Ink", "canonical": "#1d1829", "tonalRamp": ["#0b0811", "#120e1b", "#1d1829", "#2a2340", "#3d3459", "#5a4f78", "#8a7fa3", "#c9c1d8"] },
+      "ink-raised": { "role": "neutral", "displayName": "Raised Ink", "canonical": "#2a2340", "tonalRamp": ["#120e1b", "#1d1829", "#2a2340", "#3b3257", "#51476f", "#6f6590", "#9a90b4", "#d2cce0"] },
+      "ink-deep": { "role": "neutral", "displayName": "Night Ink", "canonical": "#120e1b", "tonalRamp": ["#07050b", "#120e1b", "#1d1829", "#2a2340", "#3d3459", "#5a4f78", "#8a7fa3", "#c9c1d8"] },
+      "snow": { "role": "neutral", "displayName": "Snow", "canonical": "#f3eef6", "tonalRamp": ["#2f2a35", "#4c4652", "#6d6674", "#918a98", "#b6afbd", "#d6d0dc", "#e9e4ee", "#f3eef6"] },
+      "haze": { "role": "neutral", "displayName": "Haze", "canonical": "#bcb1cd", "tonalRamp": ["#2a2433", "#433a52", "#5f5472", "#7d7192", "#9b8fb0", "#bcb1cd", "#d6cee2", "#eeeaf3"] },
+      "accent-trailhead": { "role": "primary", "displayName": "Trail Accent (trailhead, flower yellow)", "canonical": "#f2b63d", "tonalRamp": ["#f2b63d", "#f2b63d", "#f4a94a", "#f59f5c", "#f3956c", "#f18c7f", "#ef8790", "#ee8aa0"] },
+      "accent-summit": { "role": "primary", "displayName": "Trail Accent (summit, alpenglow pink)", "canonical": "#ee8aa0", "tonalRamp": ["#f2b63d", "#f2b63d", "#f4a94a", "#f59f5c", "#f3956c", "#f18c7f", "#ef8790", "#ee8aa0"] },
+      "scene-outline": { "role": "neutral", "displayName": "Scene Outline", "canonical": "#1a1322" },
+      "sky-morning": { "role": "tertiary", "displayName": "Morning Sky", "canonical": "#7c94b2", "tonalRamp": ["#4d5c7e", "#7c94b2", "#8aa2bd", "#9bb0c7", "#afc0d1", "#c6d0d9"] },
+      "meadow": { "role": "tertiary", "displayName": "Meadow", "canonical": "#768834", "tonalRamp": ["#3b4a22", "#56682b", "#768834", "#9ea343", "#cbb651"] },
+      "river": { "role": "tertiary", "displayName": "River", "canonical": "#9db1b7", "tonalRamp": ["#4f6878", "#6f8a96", "#9db1b7", "#c8d6d6", "#eef3ee"] },
+      "sky-dusk": { "role": "tertiary", "displayName": "Dusk Sky", "canonical": "#7e507c", "tonalRamp": ["#47294a", "#7e507c", "#94608a", "#a96d90", "#bd7c95", "#d39098"] },
+      "alpenglow-snow": { "role": "tertiary", "displayName": "Alpenglow Snow", "canonical": "#dc8f9e", "tonalRamp": ["#3a2644", "#6c456c", "#a8668a", "#dc8f9e", "#f6c8be"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Trailhead h1 (the name) only; 2.25rem below 40rem, 3rem above." },
+      "headline": { "displayName": "Headline", "purpose": "Each stop's h2." },
+      "title": { "displayName": "Title", "purpose": "Role titles inside a stop; trail-log figures (600, tabular)." },
+      "body": { "displayName": "Body", "purpose": "All paragraphs, facts and bullets; 700 for organisation names." },
+      "body-sm": { "displayName": "Body small", "purpose": "Meta, tech and hint lines in haze." },
+      "label": { "displayName": "Label", "purpose": "Buttons, run-in labels, fact terms, contact labels, name plate, role line." },
+      "label-sm": { "displayName": "Label small", "purpose": "Elevations and the dialog footer readout, tabular." }
+    },
+    "shadows": [
+      { "name": "stepped-frame", "value": "inset 0 4px 0 0 #2a2340, 0 -4px 0 0 #120e1b, 0 4px 0 0 #120e1b, -4px 0 0 0 #120e1b, 4px 0 0 0 #120e1b", "purpose": "Stepped pixel-corner frame on every dialog-type plate; zero blur is intentional." },
+      { "name": "plate-lift", "value": "0 16px 28px -6px rgb(18 14 27 / 0.55)", "purpose": "Paired with the stepped frame only, to separate a plate from the landscape." },
+      { "name": "key-edge", "value": "inset 0 -4px 0 0 #120e1b", "purpose": "Pressed-key bottom edge on buttons; primary uses the accent darkened 35% in oklab." }
+    ],
+    "motion": [
+      { "name": "accent-shift", "value": "600ms ease-out", "purpose": "Registered --accent <color> interpolates between stops." },
+      { "name": "stop-reveal", "value": "300ms steps(6, end)", "purpose": "Clip-path top-to-bottom print-in of a newly reached stop; none under reduced motion." },
+      { "name": "button-press", "value": "80ms steps(2), translateY(2px)", "purpose": "Key press on buttons." },
+      { "name": "surface-hover", "value": "160ms ease-out", "purpose": "Background change on buttons and contact links; none under reduced motion." },
+      { "name": "idle-tick", "value": "260ms", "purpose": "Idle breathing and flag flutter in the scene (~4 fps); stopped under reduced motion." },
+      { "name": "walk-cycle", "value": "4 frames per 3 native px walked", "purpose": "Sprite legs advance by distance, not time." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "40rem" },
+      { "name": "lg", "value": "70rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Accent key with pressed edge; the one forward action in a stop.",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg viewBox=\"0 0 7 7\" width=\"14\" height=\"14\" fill=\"currentColor\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><rect x=\"3\" y=\"1\" width=\"1\" height=\"1\"/><rect x=\"2\" y=\"2\" width=\"3\" height=\"1\"/><rect x=\"1\" y=\"3\" width=\"2\" height=\"1\"/><rect x=\"4\" y=\"3\" width=\"2\" height=\"1\"/><rect x=\"0\" y=\"4\" width=\"2\" height=\"1\"/><rect x=\"5\" y=\"4\" width=\"2\" height=\"1\"/></svg>Start the climb</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.95rem; border: 0; border-radius: 0; font-family: \"Silkscreen\", ui-monospace, monospace; font-size: 0.75rem; line-height: 1; cursor: pointer; transition: background-color 160ms ease-out, transform 80ms steps(2); } .ds-btn-primary { color: var(--color-ink-deep, #120e1b); background: var(--accent, #f2b63d); box-shadow: inset 0 -4px 0 0 color-mix(in oklab, var(--accent, #f2b63d), black 35%); } .ds-btn-primary:hover { background: color-mix(in oklab, var(--accent, #f2b63d), white 18%); } .ds-btn:active { transform: translateY(2px); } .ds-btn:focus-visible { outline: 3px solid var(--accent, #f2b63d); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Raised-ink key for side routes (skip to contact, walk back down).",
+      "html": "<button class=\"ds-btn2\">Skip to contact</button>",
+      "css": ".ds-btn2 { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.95rem; border: 0; border-radius: 0; font-family: \"Silkscreen\", ui-monospace, monospace; font-size: 0.75rem; line-height: 1; color: var(--color-snow, #f3eef6); background: var(--color-ink-raised, #2a2340); box-shadow: inset 0 -4px 0 0 var(--color-ink-deep, #120e1b); cursor: pointer; transition: background-color 160ms ease-out, transform 80ms steps(2); } .ds-btn2:hover { background: color-mix(in oklab, var(--color-ink-raised, #2a2340), var(--color-snow, #f3eef6) 12%); } .ds-btn2:active { transform: translateY(2px); } .ds-btn2:focus-visible { outline: 3px solid var(--accent, #f2b63d); outline-offset: 3px; }"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "Square stepper in the dialog footer; fills with accent on hover.",
+      "html": "<button class=\"ds-icon-btn\" aria-label=\"Next stop\"><svg viewBox=\"0 0 7 7\" width=\"14\" height=\"14\" fill=\"currentColor\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><rect x=\"3\" y=\"1\" width=\"1\" height=\"1\"/><rect x=\"2\" y=\"2\" width=\"3\" height=\"1\"/><rect x=\"1\" y=\"3\" width=\"2\" height=\"1\"/><rect x=\"4\" y=\"3\" width=\"2\" height=\"1\"/><rect x=\"0\" y=\"4\" width=\"2\" height=\"1\"/><rect x=\"5\" y=\"4\" width=\"2\" height=\"1\"/></svg></button>",
+      "css": ".ds-icon-btn { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 0; color: var(--color-snow, #f3eef6); background: var(--color-ink, #1d1829); cursor: pointer; } .ds-icon-btn:hover:not(:disabled) { color: var(--color-ink-deep, #120e1b); background: var(--accent, #f2b63d); } .ds-icon-btn:disabled { color: color-mix(in oklab, var(--color-haze, #bcb1cd), transparent 55%); cursor: default; } .ds-icon-btn:focus-visible { outline: 3px solid var(--accent, #f2b63d); outline-offset: 3px; }"
+    },
+    {
+      "name": "Dialog Box",
+      "kind": "card",
+      "refersTo": "dialog-box",
+      "description": "The single content surface: plum plate with stepped pixel corners and a raised-ink footer.",
+      "html": "<section class=\"ds-dialog\"><div class=\"ds-dialog-body\"><h2 class=\"ds-dialog-h\">Base camp</h2><p class=\"ds-dialog-p\">I build web apps end to end: APIs in C# and .NET, interfaces in React and TypeScript.</p></div><div class=\"ds-dialog-foot\"><span><span class=\"ds-snow\">Base camp</span> · 1,080 m · 2/8</span></div></section>",
+      "css": ".ds-dialog { max-width: 29rem; background: var(--color-ink, #1d1829); color: var(--color-snow, #f3eef6); box-shadow: inset 0 4px 0 0 var(--color-ink-raised, #2a2340), 0 -4px 0 0 var(--color-ink-deep, #120e1b), 0 4px 0 0 var(--color-ink-deep, #120e1b), -4px 0 0 0 var(--color-ink-deep, #120e1b), 4px 0 0 0 var(--color-ink-deep, #120e1b), 0 16px 28px -6px rgb(18 14 27 / 0.55); } .ds-dialog-body { padding: 1.75rem 1.75rem 1.5rem; } .ds-dialog-h { margin: 0; font-family: \"Pixelify Sans\", ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 1.875rem; line-height: 1.25; } .ds-dialog-p { margin: 1rem 0 0; font-family: \"Atkinson Hyperlegible Next\", ui-sans-serif, system-ui, sans-serif; font-size: 1rem; line-height: 1.6; } .ds-dialog-foot { padding: 0.75rem 1rem; text-align: center; border-top: 4px solid var(--color-ink-deep, #120e1b); background: var(--color-ink-raised, #2a2340); color: var(--color-haze, #bcb1cd); font-family: \"Silkscreen\", ui-monospace, monospace; font-size: 0.6875rem; } .ds-snow { color: var(--color-snow, #f3eef6); }"
+    },
+    {
+      "name": "Altimeter Rail",
+      "kind": "nav",
+      "refersTo": "trail-map-item",
+      "description": "Stops listed summit-first with square pips on a trail line; current stop in accent.",
+      "html": "<nav class=\"ds-rail\"><ol class=\"ds-rail-list\"><li><button class=\"ds-rail-item\"><span class=\"ds-pip\"></span><span class=\"ds-elev\">3,010 m</span><span class=\"ds-place\">Summit</span></button></li><li><button class=\"ds-rail-item\" data-state=\"active\" aria-current=\"step\"><span class=\"ds-pip\"></span><span class=\"ds-elev\">1,080 m</span><span class=\"ds-place\">Base camp</span></button></li><li><button class=\"ds-rail-item\" data-state=\"passed\"><span class=\"ds-pip\"></span><span class=\"ds-elev\">800 m</span><span class=\"ds-place\">Trailhead</span></button></li></ol></nav>",
+      "css": ".ds-rail { display: inline-block; padding: 0.75rem; background: var(--color-ink, #1d1829); box-shadow: inset 0 4px 0 0 var(--color-ink-raised, #2a2340), 0 -4px 0 0 var(--color-ink-deep, #120e1b), 0 4px 0 0 var(--color-ink-deep, #120e1b), -4px 0 0 0 var(--color-ink-deep, #120e1b), 4px 0 0 0 var(--color-ink-deep, #120e1b); } .ds-rail-list { list-style: none; margin: 0; padding: 0; } .ds-rail-item { position: relative; display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.4rem 0.5rem 0.4rem 0.25rem; border: 0; background: none; color: var(--color-haze, #bcb1cd); cursor: pointer; text-align: left; } .ds-rail-item::before { content: \"\"; position: absolute; left: calc(0.25rem + 5px); top: 0; bottom: 0; width: 2px; background: var(--color-ink-raised, #2a2340); } .ds-rail-item:hover { color: var(--color-snow, #f3eef6); } .ds-pip { position: relative; z-index: 1; width: 12px; height: 12px; flex: none; background: var(--color-ink, #1d1829); box-shadow: inset 0 0 0 2px var(--color-haze, #bcb1cd); } .ds-elev { width: 4.5rem; text-align: right; font-family: \"Silkscreen\", ui-monospace, monospace; font-size: 0.6875rem; font-variant-numeric: tabular-nums; } .ds-place { font-family: \"Pixelify Sans\", ui-sans-serif, system-ui, sans-serif; font-size: 1rem; } .ds-rail-item[data-state=\"passed\"] .ds-pip { background: var(--color-haze, #bcb1cd); } .ds-rail-item[data-state=\"active\"] { color: var(--color-snow, #f3eef6); } .ds-rail-item[data-state=\"active\"] .ds-pip { background: var(--accent, #f2b63d); box-shadow: 0 0 0 2px var(--color-ink-deep, #120e1b); } .ds-rail-item[data-state=\"active\"] .ds-place { color: var(--accent, #f2b63d); } .ds-rail-item:focus-visible { outline: 3px solid var(--accent, #f2b63d); outline-offset: 3px; }"
+    },
+    {
+      "name": "Contact Link",
+      "kind": "custom",
+      "refersTo": "contact-link",
+      "description": "Night-ink plate with accent pixel icon, Silkscreen label and truncating detail.",
+      "html": "<a class=\"ds-contact\" href=\"#\"><svg viewBox=\"0 0 7 7\" width=\"16\" height=\"16\" fill=\"currentColor\" shape-rendering=\"crispEdges\" class=\"ds-contact-icon\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"7\" height=\"1\"/><rect x=\"0\" y=\"1\" width=\"2\" height=\"1\"/><rect x=\"5\" y=\"1\" width=\"2\" height=\"1\"/><rect x=\"0\" y=\"2\" width=\"1\" height=\"1\"/><rect x=\"2\" y=\"2\" width=\"1\" height=\"1\"/><rect x=\"4\" y=\"2\" width=\"1\" height=\"1\"/><rect x=\"6\" y=\"2\" width=\"1\" height=\"1\"/><rect x=\"0\" y=\"3\" width=\"1\" height=\"1\"/><rect x=\"3\" y=\"3\" width=\"1\" height=\"1\"/><rect x=\"6\" y=\"3\" width=\"1\" height=\"1\"/><rect x=\"0\" y=\"4\" width=\"1\" height=\"1\"/><rect x=\"6\" y=\"4\" width=\"1\" height=\"1\"/><rect x=\"0\" y=\"5\" width=\"7\" height=\"1\"/></svg><span class=\"ds-contact-label\">Email</span><span class=\"ds-contact-detail\">name@example.com</span></a>",
+      "css": ".ds-contact { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.85rem; max-width: 26rem; background: var(--color-ink-deep, #120e1b); color: var(--color-snow, #f3eef6); text-decoration: none; transition: background-color 160ms ease-out; } .ds-contact:hover { background: color-mix(in oklab, var(--color-ink-deep, #120e1b), var(--accent, #f2b63d) 16%); } .ds-contact-icon { flex: none; color: var(--accent, #f2b63d); } .ds-contact-label { font-family: \"Silkscreen\", ui-monospace, monospace; font-size: 0.75rem; } .ds-contact-detail { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-haze, #bcb1cd); font-family: \"Atkinson Hyperlegible Next\", ui-sans-serif, system-ui, sans-serif; } .ds-contact:hover .ds-contact-detail { color: var(--color-snow, #f3eef6); } .ds-contact:focus-visible { outline: 3px solid var(--accent, #f2b63d); outline-offset: 3px; }"
+    },
+    {
+      "name": "Name Plate",
+      "kind": "custom",
+      "refersTo": "name-plate",
+      "description": "Small framed Silkscreen plate, top-left.",
+      "html": "<p class=\"ds-plate\">Matias Sauan <span class=\"ds-plate-role\">· Full-stack developer</span></p>",
+      "css": ".ds-plate { display: inline-block; margin: 0; padding: 0.5rem 0.75rem; font-family: \"Silkscreen\", ui-monospace, monospace; font-size: 0.75rem; color: var(--color-snow, #f3eef6); background: var(--color-ink, #1d1829); box-shadow: inset 0 4px 0 0 var(--color-ink-raised, #2a2340), 0 -4px 0 0 var(--color-ink-deep, #120e1b), 0 4px 0 0 var(--color-ink-deep, #120e1b), -4px 0 0 0 var(--color-ink-deep, #120e1b), 4px 0 0 0 var(--color-ink-deep, #120e1b), 0 16px 28px -6px rgb(18 14 27 / 0.55); } .ds-plate-role { color: var(--color-haze, #bcb1cd); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Day's Climb",
+    "overview": "The whole page is one switchback trail walked in a single day. A hand-baked canvas landscape, painted at native low resolution and integer-scaled with no smoothing, fills the viewport edge to edge; altitude is time of day, so the valley sits in morning light, the rock band in golden hour and the summit snow in mauve dusk under a pale moon. A pixel-art hiker walks the trail as the visitor scrolls. Over that world the interface speaks only through RPG dialog boxes: deep plum ink plates with stepped pixel corners, carrying readable DOM text.\n\nDensity is low and deliberate. There is exactly one content surface at a time (the dialog), one navigation instrument (the altimeter rail of stops, folded into the dialog footer on narrow screens) and one name plate. Everything else is landscape. The canvas is decorative; every word of the CV lives in the DOM, in order, reachable by keyboard and screen reader.\n\nThe pixel grammar is shared between scene and UI: the scene's sprites carry a one-pixel dark outline, the UI's frames are drawn with hard zero-blur offsets in 4px \"interface pixels\", and icons are drawn on a 7×7 grid with crisp edges. The accent is the only colour the UI borrows from the world, and it warms with altitude from meadow-flower yellow to alpenglow pink.",
+    "keyCharacteristics": [
+      "Full-bleed canvas world, integer-scaled, `image-rendering: pixelated`, Bayer 4×4 ordered dither for every gradient.",
+      "Altitude is time of day: sky, rock and snow ramps keyed from morning to dusk.",
+      "UI as RPG dialog boxes: plum ink plates, stepped corners, no radius anywhere.",
+      "One accent at a time, set per stop on `<html>` and interpolated as a registered `<color>` property.",
+      "Three typefaces with fixed jobs: Pixelify Sans speaks, Silkscreen labels, Atkinson Hyperlegible Next informs.",
+      "Motion moves in steps, not curves, and all decorative motion stops under reduced motion."
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "body": "The UI owns exactly one chromatic colour at a time, and it is the current stop's accent. Never introduce a second UI hue; any other colour belongs to the painted world.", "section": "colors" },
+      { "name": "The Altitude Is Time Rule", "body": "Scene colour is a function of height, not decoration: new terrain or sky must key into the morning→dusk ramps, and the accent ramp must stay ordered from yellow (low) to pink (high).", "section": "colors" },
+      { "name": "The Paragraphs Stay Legible Rule", "body": "Any run of text longer than a phrase is set in Atkinson Hyperlegible Next. Pixelify Sans is for headings and place names; Silkscreen is for labels of five words or fewer.", "section": "typography" },
+      { "name": "The Labels Follow, Never Precede Rule", "body": "Silkscreen labels sit inline before their value or under a heading (the role line), never as a small caption stacked above a heading.", "section": "typography" },
+      { "name": "The Stepped Corner Rule", "body": "Hard zero-blur offset shadows are this world's native frame (the dialog box of a pixel RPG), not decoration. Use them only to draw the stepped frame and the key edge, always in 4px multiples, always in the ink family.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** keep the scene at native low resolution, integer-scaled with smoothing off, and blend every gradient with the Bayer 4×4 ordered dither.",
+      "**Do** key new scene colour to altitude on the morning→dusk ramps, and set the UI accent from the per-stop ramp (#f2b63d at the trailhead to #ee8aa0 at the summit).",
+      "**Do** draw every UI plate with the stepped frame in 4px multiples and the ink family; corners stay square and notched.",
+      "**Do** set paragraphs in Atkinson Hyperlegible Next at 1rem / 1.6 in snow on plum ink; keep secondary text in haze.",
+      "**Do** move in steps: `steps()` timing for reveals and presses, sprite walk cycles advanced by distance walked, idle breathing and flag flutter on a 260ms tick.",
+      "**Do** stop all decorative motion under `prefers-reduced-motion` (idle tick, stop reveal, button and link transitions, smooth scrolling to a stop).",
+      "**Do** keep every word of content in the DOM; the canvas is `aria-hidden` decoration.",
+      "**Do** draw icons on the 7×7 pixel grid as inline SVG with crisp edges."
+    ],
+    "donts": [
+      "**Don't** round a corner anywhere; radius is 0.",
+      "**Don't** add a second UI hue beside the current accent, or put accent behind long text.",
+      "**Don't** blur or anti-alias scene art: no smoothed scaling, no soft gradients, no sub-pixel sprite positions.",
+      "**Don't** set paragraphs or list items in Pixelify Sans or Silkscreen.",
+      "**Don't** stack a small Silkscreen caption above a heading; labels run inline or follow.",
+      "**Don't** publish a phone number anywhere on the site, and don't link or ship the CV file; contact is email, LinkedIn and GitHub only.",
+      "**Don't** reach for \"retro game menu\" costume (CRT scanlines, insert-coin copy, score counters); the game is the trail, not a menu."
+    ]
+  }
+}

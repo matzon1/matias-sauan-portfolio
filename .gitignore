@@ -1,0 +1,14 @@
+node_modules
+dist
+*.local
+
+# Local tooling and design-review scratch (not part of the site)
+.claude/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/review/
+.impeccable/mocks/
+
+# Never commit the CV or other personal documents
+*.docx
+*.pdf

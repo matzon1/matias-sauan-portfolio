@@ -1,0 +1,15 @@
+# Add this service to the server's existing compose file, next to the API and Caddy.
+# It publishes no ports: only Caddy (80/443) is reachable from the internet.
+services:
+  portfolio:
+    build: ./portfolio
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    pids_limit: 64

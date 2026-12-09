@@ -1,0 +1,9 @@
+# Only the build inputs go into the image.
+**/node_modules
+dist
+.impeccable
+.claude
+.git
+*.docx
+*.pdf
+*.md
