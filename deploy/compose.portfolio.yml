@@ -1,8 +1,8 @@
-# Add this service to the server's existing compose file, next to the API and Caddy.
+# The portfolio service, as defined in the server's docker-compose.override.yml.
 # It publishes no ports: only Caddy (80/443) is reachable from the internet.
 services:
   portfolio:
-    build: ./portfolio
+    build: /home/<user>/portfolio
     restart: unless-stopped
     read_only: true
     tmpfs:

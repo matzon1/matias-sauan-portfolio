@@ -31,7 +31,7 @@ Visitors read on desktop at work and on phones between tasks. Navigation: scroll
 - Content source: `Matias Sauan — CV.docx` (user's Downloads). Every fact on the site must match it; nothing is invented.
 - Public contact: email (matiassauandev@gmail.com), LinkedIn (linkedin.com/in/matias-sauan), GitHub (github.com/matzon1). The phone number stays off the site.
 - The CV file itself is not published (it carries the phone number).
-- FitManager links: live app https://sauan-fitmanager.duckdns.org/ and repo https://github.com/matzon1/FitManager (supplied by Matias).
+- FitManager links: live app https://fitmanager.matiassauan.com/ and repo https://github.com/matzon1/FitManager (supplied by Matias).
 - Hospitality work (Perth, 2023–2025) appears as one short stop.
 
 ## Brand Commitments

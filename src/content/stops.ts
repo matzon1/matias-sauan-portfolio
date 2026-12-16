@@ -206,7 +206,7 @@ export const STOPS: readonly Stop[] = [
       { label: "Merged PRs", value: "51" },
     ],
     links: [
-      { label: "Live app", href: "https://sauan-fitmanager.duckdns.org/" },
+      { label: "Live app", href: "https://fitmanager.matiassauan.com/" },
       { label: "Code on GitHub", href: "https://github.com/matzon1/FitManager" },
     ],
   },

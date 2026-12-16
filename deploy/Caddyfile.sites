@@ -1,0 +1,16 @@
+# Site blocks for this domain in the server's live Caddyfile
+# (~/caddy/Caddyfile). They sit below its global options block.
+
+matiassauan.com {
+    encode gzip
+    reverse_proxy portfolio:8080
+}
+
+www.matiassauan.com {
+    redir https://matiassauan.com{uri} permanent
+}
+
+fitmanager.matiassauan.com {
+    encode gzip
+    reverse_proxy api:8080
+}
