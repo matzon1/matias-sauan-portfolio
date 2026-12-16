@@ -215,7 +215,8 @@ export class SceneRenderer {
 
   private drawFlag(ctx: CanvasRenderingContext2D, f: FrameInput): void {
     const flag = this.flags[f.flagFrame]!;
-    ctx.drawImage(flag, APEX.x + 3 - f.camX, APEX.y + 3 - flag.height - f.camY);
+    // Planted just right of the hiker, so the cloth flies clear of his face.
+    ctx.drawImage(flag, APEX.x + 7 - f.camX, APEX.y + 3 - flag.height - f.camY);
   }
 
   private drawHiker(ctx: CanvasRenderingContext2D, f: FrameInput): void {

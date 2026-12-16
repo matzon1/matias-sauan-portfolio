@@ -1,0 +1,23 @@
+* {
+  margin: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 1584px;
+  height: 396px;
+  overflow: hidden;
+  background: #1d1829;
+}
+
+.banner {
+  position: relative;
+  width: 1584px;
+  height: 396px;
+}
+
+.banner-scene {
+  display: block;
+  image-rendering: pixelated;
+}
+

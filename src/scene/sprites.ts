@@ -248,11 +248,18 @@ export const AUS_FLAG = decode(
 
 /** Argentina's flag on the summit, two frames of wind. */
 const FLAG_PALETTE: Palette = { p: "#d9d2cc", a: "#79b0e0", w: "#fbfbf8", s: "#f6b40e" };
-const POLE = Array.from({ length: 9 }, () => "p......");
+const POLE = Array.from({ length: 14 }, () => "p..........");
 
 export const FLAG_FRAMES = [
-  decode(["paaaaaa", "pwwswww", "paaaaaa", ...POLE], FLAG_PALETTE),
-  decode(["paaa...", "pwwsaaa", "paaawww", "p...aaa", ...POLE.slice(1)], FLAG_PALETTE),
+  decode(
+    ["paaaaaaaaaa", "paaaaaaaaaa", "pwwwwsswwww", "pwwwwsswwww", "paaaaaaaaaa", "paaaaaaaaaa", ...POLE],
+    FLAG_PALETTE,
+  ),
+  // The fly end lifts in the wind: its half sits one row lower.
+  decode(
+    ["paaaaa.....", "paaaaaaaaaa", "pwwwwsaaaaa", "pwwwwsswwww", "paaaaaswwww", "paaaaaaaaaa", "p.....aaaaa", ...POLE.slice(1)],
+    FLAG_PALETTE,
+  ),
 ] as const;
 
 /** The pack, set down at the gear check. */

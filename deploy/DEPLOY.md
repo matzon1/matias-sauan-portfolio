@@ -29,51 +29,87 @@ Browser ──HTTPS──► Caddy (automatic certificate)
 The CSP was tested against the production build: the page loads with no
 blocked resources and no console errors.
 
+## Addresses
+
+| Address | Serves |
+|---|---|
+| `matiassauan.com` | This portfolio |
+| `www.matiassauan.com` | Redirects to `matiassauan.com` |
+| `fitmanager.matiassauan.com` | FitManager |
+| `sauan-fitmanager.duckdns.org` | FitManager at first, then a redirect to the new address |
+
+FitManager needs no code change: its client calls `/api` on whatever address
+it was loaded from, and its JWT issuer and audience are not domain names.
+
 ## Steps
 
-1. **Domain.** Create a DuckDNS subdomain (for example `sauan-portfolio`) and
-   point it at the server's public IP, the same IP as `sauan-fitmanager`.
+The order matters: the old address keeps working until the new one is proven.
 
-2. **Copy the project to the server** over Tailscale. From this folder:
+1. **Buy the domain.** Turn on auto-renew, WHOIS privacy and two-factor login.
+   Click the link in the registrar's verification email: an unverified domain
+   gets suspended.
+
+2. **DNS.** Delete any parking records the registrar added, then create:
+
+   | Type | Name | Value |
+   |---|---|---|
+   | A | `@` | `162.243.230.121` |
+   | A | `www` | `162.243.230.121` |
+   | A | `fitmanager` | `162.243.230.121` |
+
+   On Cloudflare set each one to **DNS only** (grey cloud). Add no AAAA record
+   unless the server has IPv6.
+
+3. **Wait until all three names resolve** to that IP. Do not touch Caddy
+   before that, or its certificate requests fail.
 
    ```powershell
-   tar -czf portfolio.tgz --exclude=node_modules --exclude=dist --exclude=.impeccable --exclude=.claude Dockerfile .dockerignore deploy index.html package.json package-lock.json public src tsconfig.json tsconfig.app.json tsconfig.node.json vite.config.ts
-   scp portfolio.tgz <user>@fitmanager:~/
+   "matiassauan.com","www.matiassauan.com","fitmanager.matiassauan.com" | ForEach-Object { Resolve-DnsName $_ -Type A -Server 1.1.1.1 }
    ```
 
-   On the server, unpack it next to the FitManager compose file:
+4. **On the server, back up** the two files, from the compose folder:
 
    ```bash
-   mkdir -p <compose-dir>/portfolio && tar -xzf ~/portfolio.tgz -C <compose-dir>/portfolio && rm ~/portfolio.tgz
+   cp Caddyfile Caddyfile.bak && cp docker-compose.yml docker-compose.yml.bak
    ```
 
-3. **Add the service** from `deploy/compose.portfolio.yml` to the existing
-   compose file (same file as the API and Caddy, so it joins their network).
-
-4. **Add the site to the Caddyfile:**
-
-   ```
-   sauan-portfolio.duckdns.org {
-       encode zstd gzip
-       reverse_proxy portfolio:8080
-   }
-   ```
-
-5. **Build and start**, then reload Caddy:
+5. **Get the code and start the portfolio.** Add the service from
+   `compose.portfolio.yml` to the compose file, then:
 
    ```bash
-   docker compose build portfolio
-   docker compose up -d portfolio
+   git clone https://github.com/matzon1/matias-sauan-portfolio.git portfolio
+   docker compose config --quiet && docker compose up -d --build portfolio
+   docker compose ps portfolio     # wait for "healthy"
+   ```
+
+6. **Edit the Caddyfile** to stage 1 of `Caddyfile.example`. Check it, and
+   reload only if the check passes:
+
+   ```bash
+   docker compose exec caddy caddy validate --config /etc/caddy/Caddyfile
    docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
    ```
 
-6. **Check:**
+   To undo: `cat Caddyfile.bak > Caddyfile` and reload again.
+
+7. **Check every address:**
 
    ```bash
-   docker compose ps                       # portfolio is "healthy", no ports listed
-   curl -sI https://sauan-portfolio.duckdns.org | grep -i -E "strict-transport|content-security|x-frame"
+   for u in matiassauan.com www.matiassauan.com fitmanager.matiassauan.com sauan-fitmanager.duckdns.org; do
+     curl -s -o /dev/null -w "$u %{http_code} %{redirect_url}\n" https://$u
+   done
    ```
+
+   Expect 200, 301 to the root domain, 200, 200. Log in to FitManager too.
+
+8. **Switch to stage 2**, so the old address redirects. Validate, reload and
+   check again. Keep the DuckDNS name: old links depend on it.
+
+9. **Update the links:** `src/content/stops.ts` (then rebuild), the
+   FitManager README, the CV, LinkedIn and the GitHub profile.
 
 ## Updating
 
-Copy the new files the same way, then `docker compose build portfolio && docker compose up -d portfolio`.
+```bash
+git -C portfolio pull && docker compose up -d --build portfolio
+```
