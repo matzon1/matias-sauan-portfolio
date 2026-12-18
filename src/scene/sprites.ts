@@ -161,6 +161,101 @@ export const HIKER_FRAMES = {
 
 export type HikerFrame = keyof typeof HIKER_FRAMES;
 
+/* ── Costumes ─────────────────────────────────────────────────────────────
+ * Outfits for parts of the climb, drawn to the same feet line as the hiker
+ * so the swap does not jump.
+ */
+const blinkOf = (rows: readonly string[]) => rows.map((row) => row.replace(/E/g, "s"));
+
+/** Kangaroo onesie from Australia until FitManager: hood with tall ears, pale belly with a pouch, a tail and big feet. */
+const ROO_PALETTE: Palette = {
+  ...HIKER_PALETTE,
+  K: "#b8763e",
+  k: "#8a5228",
+  i: "#e6a59a",
+  L: "#e6c08c",
+  l: "#a8743e",
+};
+const ROO_ROWS = [
+  "....Ki...Ki..",
+  "....Ki...Ki..",
+  "....KK...KK..",
+  "...KKKKKKKKK.",
+  "...KKKSSSSSSK",
+  "...KKSSESSESK",
+  "...KKSSSSSSSs",
+  "...KKsMMMMMsK",
+  "...KKKsSSSsK.",
+  ".....KKKKK...",
+  "...KKKLLLLKK.",
+  "...KKLLLLLLKS",
+  "..KKKLllllLK.",
+  "..KKKLLLLLLK.",
+  ".kKKKLLLLLK..",
+  "kk.KKKKKKKK..",
+  "k...KKKKKK...",
+  "k...KKKKKK...",
+  "kk..KK..KK...",
+  ".k..KK..KK...",
+  "....Kk..Kk...",
+  "....KKKKKKKKK",
+];
+
+/**
+ * From the gear check to the summit he carries the red pack he picked up there,
+ * in place of his black one. Same drawing, so he walks exactly as before.
+ */
+const PACKED_PALETTE: Palette = { ...HIKER_PALETTE, B: "#c4573a" };
+const packed = (legs: readonly string[], head = HEAD) => decode([...head, ...TORSO, ...legs], PACKED_PALETTE);
+
+const ROO = decode(ROO_ROWS, ROO_PALETTE);
+
+/** Every outfit has the hiker's four frames. The kangaroo hops, so it keeps one pose for all of them. */
+export const COSTUMES: Record<"kangaroo" | "packed", Record<HikerFrame, Bitmap>> = {
+  kangaroo: { stand: ROO, blink: decode(blinkOf(ROO_ROWS), ROO_PALETTE), stride: ROO, pass: ROO },
+  packed: {
+    stand: packed(LEGS_STAND),
+    blink: packed(LEGS_STAND, HEAD_BLINK),
+    stride: packed(LEGS_STRIDE),
+    pass: packed(LEGS_PASS),
+  },
+};
+
+export type Costume = keyof typeof COSTUMES;
+
+/** A puff of smoke that hides the outfit change, two frames. */
+const PUFF_PALETTE: Palette = { w: "#f4f1ea", g: "#c9c4ba" };
+export const PUFF_FRAMES = [
+  decode(
+    [
+      "....ww.ww....",
+      "..wwwwwwwww..",
+      ".wwgwwwwwgww.",
+      "wwwwwwgwwwwww",
+      ".wwwwwwwwwwww",
+      "wwgwwwwwwgww.",
+      ".wwwwwgwwwww.",
+      "..wwwwwwwww..",
+      "....ww.www...",
+    ],
+    PUFF_PALETTE,
+  ),
+  decode(
+    [
+      ".w.........w.",
+      "...ww...ww...",
+      ".w..g...g..w.",
+      "w.....w.....w",
+      "..g.......g..",
+      "w.....w.....w",
+      ".w..g...g..w.",
+      "...ww...ww...",
+      ".w.........w.",
+    ],
+    PUFF_PALETTE,
+  ),
+] as const;
+
 /* ── Landmarks ─────────────────────────────────────────────────────────── */
 
 export const SIGNPOST = decode(

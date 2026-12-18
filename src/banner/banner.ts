@@ -38,8 +38,10 @@ new SceneRenderer(paintWorld()).draw(ctx, {
   // The moon sits in this top-left share of the frame, up and left of the summit.
   openW: 0.46,
   openH: 1,
-  hiker: { x: APEX.x, y: APEX.y, facing: 1, frame: "stand", lift: 0 },
+  hiker: { x: APEX.x, y: APEX.y, facing: 1, frame: "stand", lift: 0, costume: null, puff: null },
   flagFrame: 0,
+  packOnGround: true,
+  fireworks: null,
 });
 
 document.fonts.ready.then(() => document.body.setAttribute("data-ready", ""));

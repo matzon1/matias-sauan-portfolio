@@ -34,7 +34,10 @@ const SNOW_BY_HOUR = blendRamps(RAMPS.snowDusk, RAMPS.snowGold);
 const ROCK_BY_HOUR = blendRamps(RAMPS.rockDusk, RAMPS.rockGold);
 const TRUNK = pack(hex("#2b1d15"));
 
-/** Landmark at each stop, trailhead first. The summit flag is animated, so it is drawn per frame. */
+/**
+ * Landmark at each stop, trailhead first. The summit flag is animated and the
+ * gear-check pack can be picked up, so both are drawn per frame instead.
+ */
 export const STOP_LANDMARKS: readonly (Bitmap | null)[] = [
   SIGNPOST,
   TENT,
@@ -91,6 +94,9 @@ function landmarkRects(): (Rect | null)[] {
 }
 
 export const LANDMARK_RECTS = landmarkRects();
+
+/** Stop whose landmark, the pack, the hiker picks up and carries to the summit. */
+export const GEAR_STOP = 6;
 
 export function paintWorld(): HTMLCanvasElement {
   const W = WORLD_W;
@@ -172,7 +178,7 @@ export function paintWorld(): HTMLCanvasElement {
   plantTrees(buf, reserved, ridgeL, meadowT, lightMap, bandMap);
   STOP_LANDMARKS.forEach((bitmap, i) => {
     const r = rects[i];
-    if (bitmap && r) stamp(buf, W, bitmap, r.left, r.top);
+    if (bitmap && r && i !== GEAR_STOP) stamp(buf, W, bitmap, r.left, r.top);
   });
 
   const canvas = document.createElement("canvas");

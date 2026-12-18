@@ -32,7 +32,6 @@
   /* Size of one interface "pixel". */
   --px: 4px;
   color-scheme: dark;
-  scroll-snap-type: y proximity;
   scrollbar-color: var(--color-haze) var(--color-ink-deep);
 }
 

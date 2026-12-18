@@ -1,13 +1,36 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { DWELL } from "../scene/geometry";
+import { DWELL, STOP_SITES, distanceForStopPosition, stopPositionForDistance } from "../scene/geometry";
+
+/**
+ * Walking pace for key, button and map moves, in world pixels per second.
+ * A stop is roughly 250-370 px of trail, so one stop takes a little over two seconds.
+ */
+const WALK_SPEED = 150;
+/** How quickly he gets up to pace and slows to a halt, in px/s². */
+const WALK_ACCEL = 320;
+/** Long trips (the map, Home/End) speed up so none takes longer than this. */
+const LONGEST_WALK_S = 6.5;
+
+interface Walk {
+  /** Trail distance the hiker is at, and the one he is walking to. */
+  distance: number;
+  goal: number;
+  speed: number;
+  cruise: number;
+  last: number;
+  frame: number;
+}
 
 export interface Climb {
   /** Index of the stop the hiker last arrived at. It holds while he walks between stops. */
   current: number;
   /** Fractional stop position (0 = first stop). Read it in animation frames, not render. */
   positionRef: RefObject<number>;
-  /** Called on every scroll-driven position change. Returns an unsubscribe function. */
-  subscribe: (listener: () => void) => () => void;
+  /**
+   * Called on every scroll-driven position change. `instant` is true when the
+   * move should not be animated (a jump). Returns an unsubscribe function.
+   */
+  subscribe: (listener: (instant: boolean) => void) => () => void;
   goTo: (index: number) => void;
   /** Moves to a stop without animating the walk. */
   jump: (index: number) => void;
@@ -27,11 +50,20 @@ export function useClimb(stopCount: number, reducedMotion: boolean): Climb {
   const anchors = useRef<(HTMLElement | null)[]>([]);
   const tops = useRef<number[]>([]);
   const positionRef = useRef(0);
-  const listeners = useRef(new Set<() => void>());
+  const listeners = useRef(new Set<(instant: boolean) => void>());
+  /** Set by jump(): the next position change lands without a glide. */
+  const instantRef = useRef(false);
   const [current, setCurrent] = useState(0);
   const currentRef = useRef(-1);
   /** Stop a programmatic scroll is heading for, so repeated key presses chain. */
   const targetRef = useRef<number | null>(null);
+  const walkRef = useRef<Walk | null>(null);
+
+  const stopWalk = useCallback(() => {
+    const walk = walkRef.current;
+    if (walk) cancelAnimationFrame(walk.frame);
+    walkRef.current = null;
+  }, []);
 
   const measure = useCallback(() => {
     tops.current = anchors.current.map((el) => (el ? el.getBoundingClientRect().top + window.scrollY : 0));
@@ -56,7 +88,9 @@ export function useClimb(stopCount: number, reducedMotion: boolean): Climb {
     const nearest = Math.round(position);
     if (currentRef.current < 0 || Math.abs(position - nearest) <= DWELL) currentRef.current = nearest;
     if (targetRef.current !== null && Math.abs(position - targetRef.current) < 0.01) targetRef.current = null;
-    listeners.current.forEach((fn) => fn());
+    const instant = instantRef.current;
+    instantRef.current = false;
+    listeners.current.forEach((fn) => fn(instant));
     setCurrent(currentRef.current);
   }, []);
 
@@ -67,29 +101,97 @@ export function useClimb(stopCount: number, reducedMotion: boolean): Climb {
       measure();
       update();
     };
-    const onManualScroll = () => {
+    const onManualScroll = (event: Event) => {
+      // Clicks on the interface (the step buttons, the map) start walks; they must not stop them.
+      if (event.type === "pointerdown" && event.target !== document.documentElement) return;
       targetRef.current = null;
+      stopWalk();
     };
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", onResize);
     window.addEventListener("wheel", onManualScroll, { passive: true });
     window.addEventListener("touchstart", onManualScroll, { passive: true });
+    // Grabbing the scrollbar also cancels a key-driven walk.
+    window.addEventListener("pointerdown", onManualScroll, { passive: true });
     return () => {
+      stopWalk();
+      window.removeEventListener("pointerdown", onManualScroll);
       window.removeEventListener("wheel", onManualScroll);
       window.removeEventListener("touchstart", onManualScroll);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", onResize);
     };
-  }, [measure, update]);
+  }, [measure, update, stopWalk]);
+
+  /** Scroll offset that shows a fractional stop position. */
+  const scrollFor = useCallback((position: number) => {
+    const t = tops.current;
+    const i = Math.max(0, Math.min(t.length - 2, Math.floor(position)));
+    return (t[i] ?? 0) + (position - i) * ((t[i + 1] ?? 0) - (t[i] ?? 0));
+  }, []);
+
+  /**
+   * Walks the hiker to a stop at a steady hiking pace: he eases into the walk,
+   * keeps a constant speed and slows to a halt on arrival. Called again while
+   * walking, it changes the destination without breaking his stride.
+   */
+  const walkTo = useCallback(
+    (target: number) => {
+      const goal = STOP_SITES[target]!.distance;
+      let walk = walkRef.current;
+      if (!walk) {
+        walk = {
+          distance: distanceForStopPosition(positionRef.current),
+          goal,
+          speed: 0,
+          cruise: WALK_SPEED,
+          last: performance.now(),
+          frame: 0,
+        };
+        walkRef.current = walk;
+      } else if (Math.sign(goal - walk.distance) !== Math.sign(walk.goal - walk.distance)) {
+        walk.speed = 0; // Turning around starts from a standstill.
+      }
+      walk.goal = goal;
+      walk.cruise = Math.max(WALK_SPEED, Math.abs(goal - walk.distance) / LONGEST_WALK_S);
+
+      const frame = (now: number) => {
+        const w = walkRef.current;
+        if (!w) return;
+        const dt = Math.min(0.05, Math.max(0, (now - w.last) / 1000));
+        w.last = now;
+        const remaining = Math.abs(w.goal - w.distance);
+        // Never faster than he can stop from in the trail that is left.
+        const stoppable = Math.sqrt(2 * WALK_ACCEL * remaining);
+        w.speed = Math.min(w.cruise, stoppable, w.speed + WALK_ACCEL * dt);
+        const stride = Math.max(w.speed * dt, 0.2);
+        const done = stride >= remaining;
+        w.distance = done ? w.goal : w.distance + Math.sign(w.goal - w.distance) * stride;
+        window.scrollTo({ top: scrollFor(stopPositionForDistance(w.distance)), behavior: "instant" });
+        if (done) walkRef.current = null;
+        else w.frame = requestAnimationFrame(frame);
+      };
+      cancelAnimationFrame(walk.frame);
+      walk.frame = requestAnimationFrame(frame);
+    },
+    [scrollFor],
+  );
 
   const scrollToStop = useCallback(
     (index: number, smooth: boolean) => {
       const target = Math.max(0, Math.min(stopCount - 1, index));
       measure();
       targetRef.current = smooth ? target : null;
-      window.scrollTo({ top: tops.current[target] ?? 0, behavior: smooth ? "smooth" : "auto" });
+      if (smooth) {
+        walkTo(target);
+        return;
+      }
+      stopWalk();
+      const top = tops.current[target] ?? 0;
+      if (Math.abs(window.scrollY - top) >= 1) instantRef.current = true;
+      window.scrollTo({ top, behavior: "instant" });
     },
-    [measure, stopCount],
+    [measure, stopCount, walkTo, stopWalk],
   );
   const goTo = useCallback((index: number) => scrollToStop(index, !reducedMotion), [scrollToStop, reducedMotion]);
   const jump = useCallback((index: number) => scrollToStop(index, false), [scrollToStop]);
@@ -104,7 +206,7 @@ export function useClimb(stopCount: number, reducedMotion: boolean): Climb {
     [goTo],
   );
 
-  const subscribe = useCallback((listener: () => void) => {
+  const subscribe = useCallback((listener: (instant: boolean) => void) => {
     listeners.current.add(listener);
     return () => listeners.current.delete(listener);
   }, []);

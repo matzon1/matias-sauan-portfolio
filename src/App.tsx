@@ -41,26 +41,41 @@ export default function App() {
     document.documentElement.style.setProperty("--accent", accentFor(current));
   }, [current]);
 
-  // Arrow keys step between stops, unless they are scrolling the dialog's own text.
+  // Scrolling keys step between stops (so they never leave the hiker mid-trail),
+  // unless they are scrolling the dialog's own text.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const direction =
-        event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 0;
-      if (!direction) return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as HTMLElement;
       if (target.closest("input, textarea, select, [contenteditable='true']")) return;
+      // Space activates focused buttons and links; only take it over when nothing is focused.
+      if (event.key === " " && target !== document.body) return;
+
+      const key = event.key;
+      const direction =
+        key === "ArrowDown" || key === "ArrowRight" || key === "PageDown" || (key === " " && !event.shiftKey)
+          ? 1
+          : key === "ArrowUp" || key === "ArrowLeft" || key === "PageUp" || key === " "
+            ? -1
+            : key === "End"
+              ? 2
+              : key === "Home"
+                ? -2
+                : 0;
+      if (!direction || (event.shiftKey && key !== " ")) return;
 
       const scroller = scrollerRef.current;
-      const vertical = event.key === "ArrowDown" || event.key === "ArrowUp";
-      if (vertical && scroller?.contains(target) && canScroll(scroller, direction)) return;
+      const vertical = key !== "ArrowLeft" && key !== "ArrowRight";
+      if (vertical && scroller?.contains(target) && canScroll(scroller, Math.sign(direction))) return;
 
       event.preventDefault();
-      step(direction);
+      if (direction === 2) goTo(STOPS.length - 1);
+      else if (direction === -2) goTo(0);
+      else step(direction as 1 | -1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [step]);
+  }, [step, goTo]);
 
   return (
     <>
@@ -86,13 +101,13 @@ export default function App() {
       <TrailMap current={climb.current} onSelect={goTo} />
       <StopDialog ref={scrollerRef} current={climb.current} onGoTo={goTo} />
 
-      {/* The scroll track: one snap anchor per stop. Scrolling it is what moves the hiker. */}
+      {/* The scroll track: one anchor per stop. Scrolling it is what moves the hiker. */}
       <div aria-hidden="true" style={{ height: `calc(${(STOPS.length - 1) * STEP_SVH}svh + 100lvh)` }} className="relative">
         {STOPS.map((stop, index) => (
           <div
             key={stop.id}
             ref={climb.anchorRef(index)}
-            className="absolute inset-x-0 h-px snap-start"
+            className="absolute inset-x-0 h-px"
             style={{ top: `${index * STEP_SVH}svh` }}
           />
         ))}

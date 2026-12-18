@@ -180,3 +180,19 @@ export function distanceForStopPosition(position: number): number {
   const to = STOP_SITES[i + 1]!.distance;
   return from + (to - from) * u;
 }
+
+/**
+ * The inverse of distanceForStopPosition: the stop position that shows the
+ * hiker at this distance. At a stop it returns the stop itself, mid-dwell.
+ */
+export function stopPositionForDistance(distance: number): number {
+  const last = STOP_SITES.length - 1;
+  if (distance <= 0) return 0;
+  if (distance >= STOP_SITES[last]!.distance) return last;
+  let i = 0;
+  while (i < last - 1 && distance >= STOP_SITES[i + 1]!.distance) i++;
+  const from = STOP_SITES[i]!.distance;
+  const to = STOP_SITES[i + 1]!.distance;
+  if (distance <= from) return i;
+  return i + DWELL + ((distance - from) / (to - from)) * (1 - 2 * DWELL);
+}

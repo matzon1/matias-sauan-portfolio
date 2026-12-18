@@ -2,7 +2,8 @@ import { css, mix, pack, type RGB } from "./color";
 import { APEX, WORLD_H, WORLD_W } from "./geometry";
 import { bayer, createRng, ridged, smoothstep } from "./noise";
 import { MOON, SKY_KEYS, SNOW_WHITE, SUN } from "./palettes";
-import { FLAG_FRAMES, HIKER_FRAMES, toCanvas, type HikerFrame } from "./sprites";
+import { GEAR_STOP, LANDMARK_RECTS } from "./paintWorld";
+import { BACKPACK, COSTUMES, FLAG_FRAMES, HIKER_FRAMES, PUFF_FRAMES, toCanvas, type Costume, type HikerFrame } from "./sprites";
 
 export interface FrameInput {
   /** Logical viewport size. */
@@ -17,8 +18,39 @@ export interface FrameInput {
   /** Fraction of the viewport not covered by the interface, from the top-left. */
   openW: number;
   openH: number;
-  hiker: { x: number; y: number; facing: 1 | -1; frame: HikerFrame; lift: number };
+  hiker: {
+    x: number;
+    y: number;
+    facing: 1 | -1;
+    frame: HikerFrame;
+    lift: number;
+    /** An outfit worn while standing at a stop, or null for hiking gear. */
+    costume: Costume | null;
+    /** Frame of the smoke puff that covers an outfit change, or null. */
+    puff: 0 | 1 | null;
+  };
   flagFrame: 0 | 1;
+  /** Whether the pack still waits at the gear check. */
+  packOnGround: boolean;
+  /** Milliseconds since the summit celebration began, or null when there are no fireworks. */
+  fireworks: number | null;
+}
+
+/** Argentina's colours, plus a warm pink so the bursts read against the dusk sky. */
+const FIREWORK_COLORS: readonly [RGB, RGB][] = [
+  [hexRgb("#79b0e0"), hexRgb("#fbfbf8")],
+  [hexRgb("#f6b40e"), hexRgb("#fff1a8")],
+  [hexRgb("#fbfbf8"), hexRgb("#79b0e0")],
+  [hexRgb("#f6a6c4"), hexRgb("#f6b40e")],
+];
+const BURST_EVERY_MS = 620;
+const BURST_LIFE_MS = 1500;
+const ROCKET_MS = 360;
+const SPARKS = 18;
+
+function hexRgb(value: string): RGB {
+  const n = parseInt(value.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
 interface Sky {
@@ -88,6 +120,8 @@ function ditherRows(ctx: CanvasRenderingContext2D, x: number, from: number, rows
 export class SceneRenderer {
   private readonly hikers = new Map<string, HTMLCanvasElement>();
   private readonly flags = FLAG_FRAMES.map((f) => toCanvas(f));
+  private readonly puffs: HTMLCanvasElement[] = [];
+  private pack: HTMLCanvasElement | null = null;
   private readonly skies = new Map<string, HTMLCanvasElement>();
   private readonly far: Float32Array[];
 
@@ -102,8 +136,10 @@ export class SceneRenderer {
     ctx.drawImage(this.skyCanvas(sky, step, f.viewW, f.viewH), 0, 0);
     this.drawSunAndMoon(ctx, f);
     this.drawFarRanges(ctx, f, sky);
+    this.drawFireworks(ctx, f);
     this.drawWorld(ctx, f);
     this.drawFlag(ctx, f);
+    this.drawGroundPack(ctx, f);
     this.drawHiker(ctx, f);
   }
 
@@ -204,6 +240,52 @@ export class SceneRenderer {
     });
   }
 
+  /** Bursts over the summit sky, behind the mountain. Each burst is seeded, so frames are repeatable. */
+  private drawFireworks(ctx: CanvasRenderingContext2D, f: FrameInput): void {
+    if (f.fireworks === null) return;
+    const t = f.fireworks;
+    const areaW = f.viewW * f.openW;
+    const areaH = Math.min(f.viewH * f.openH, f.viewH * 0.62);
+    const first = Math.max(0, Math.floor((t - BURST_LIFE_MS) / BURST_EVERY_MS));
+    for (let k = first; k * BURST_EVERY_MS <= t; k++) {
+      const age = t - k * BURST_EVERY_MS;
+      if (age > BURST_LIFE_MS) continue;
+      const rng = createRng(9001 + k * 7);
+      const x = Math.round(areaW * (0.1 + rng() * 0.8));
+      const y = Math.round(areaH * (0.1 + rng() * 0.42));
+      const [main, spark] = FIREWORK_COLORS[k % FIREWORK_COLORS.length]!;
+
+      if (age < ROCKET_MS) {
+        // The rocket climbs, trailing a few fading sparks.
+        const rise = 1 - (1 - age / ROCKET_MS) ** 2;
+        const ry = Math.round(y + (1 - rise) * areaH * 0.45);
+        ctx.fillStyle = css(spark);
+        ctx.fillRect(x, ry, 1, 2);
+        ctx.fillStyle = css(main);
+        for (let i = 1; i <= 3; i++) if ((age >> 5) % 2 === i % 2) ctx.fillRect(x, ry + 2 + i * 2, 1, 1);
+        continue;
+      }
+
+      const e = (age - ROCKET_MS) / (BURST_LIFE_MS - ROCKET_MS);
+      const radius = 2 + 19 * (1 - (1 - e) ** 3);
+      const sag = Math.round(7 * e * e);
+      if (e < 0.08) disc(ctx, x, y, 2, spark);
+      for (let i = 0; i < SPARKS; i++) {
+        // Sparks wink out one by one as the burst fades.
+        if (e > 0.55 && (i * 5 + k) % 4 < (e - 0.55) * 9) continue;
+        const angle = (i / SPARKS) * Math.PI * 2 + k;
+        const px = Math.round(x + Math.cos(angle) * radius);
+        const py = Math.round(y + Math.sin(angle) * radius * 0.9) + sag;
+        ctx.fillStyle = css(e < 0.35 ? spark : main);
+        ctx.fillRect(px, py, 1, 1);
+        if (e < 0.7) {
+          ctx.fillStyle = css(main);
+          ctx.fillRect(Math.round(x + Math.cos(angle) * radius * 0.7), Math.round(y + Math.sin(angle) * radius * 0.63) + sag, 1, 1);
+        }
+      }
+    }
+  }
+
   private drawWorld(ctx: CanvasRenderingContext2D, f: FrameInput): void {
     const sx = Math.max(0, f.camX);
     const sy = Math.max(0, f.camY);
@@ -219,16 +301,28 @@ export class SceneRenderer {
     ctx.drawImage(flag, APEX.x + 7 - f.camX, APEX.y + 3 - flag.height - f.camY);
   }
 
+  private drawGroundPack(ctx: CanvasRenderingContext2D, f: FrameInput): void {
+    const rect = LANDMARK_RECTS[GEAR_STOP];
+    if (!f.packOnGround || !rect) return;
+    this.pack ??= toCanvas(BACKPACK);
+    ctx.drawImage(this.pack, rect.left - f.camX, rect.top - f.camY);
+  }
+
   private drawHiker(ctx: CanvasRenderingContext2D, f: FrameInput): void {
-    const { x, y, facing, frame, lift } = f.hiker;
-    const key = `${frame}:${facing}`;
+    const { x, y, facing, frame, lift, costume, puff } = f.hiker;
+    const key = `${costume ?? "hiker"}:${frame}:${facing}`;
     let canvas = this.hikers.get(key);
     if (!canvas) {
-      canvas = toCanvas(HIKER_FRAMES[frame], facing === -1);
+      canvas = toCanvas(costume ? COSTUMES[costume][frame] : HIKER_FRAMES[frame], facing === -1);
       this.hikers.set(key, canvas);
     }
     const left = Math.round(x) - Math.floor(canvas.width / 2) - f.camX;
     const top = Math.round(y) + 2 - canvas.height - lift - f.camY;
     ctx.drawImage(canvas, left, top);
+
+    if (puff !== null) {
+      const cloud = (this.puffs[puff] ??= toCanvas(PUFF_FRAMES[puff]));
+      ctx.drawImage(cloud, Math.round(x) - Math.floor(cloud.width / 2) - f.camX, Math.round(y) - 18 - f.camY);
+    }
   }
 }
