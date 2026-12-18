@@ -183,6 +183,7 @@ export const STOPS: readonly Stop[] = [
         "Layered API (controllers, services, DTOs, validators) with Entity Framework Core, FluentValidation and JWT authentication.",
         "Deployed with Docker Compose on an Ubuntu server (DigitalOcean), with Caddy for HTTPS and SSH only through Tailscale.",
         "Added server-side pagination and search, and upgraded the project from .NET 8 to .NET 10 (LTS).",
+        "Hardened it: the JWT lives in an httpOnly cookie, login is rate-limited, and GitHub Actions builds and tests every pull request.",
       ],
       tech: [
         "C#",
@@ -197,13 +198,14 @@ export const STOPS: readonly Stop[] = [
         "Zustand",
         "Tailwind CSS",
         "Docker",
+        "GitHub Actions",
         "Linux",
       ],
     },
     log: [
-      { label: "REST endpoints", value: "20" },
-      { label: "xUnit tests", value: "27" },
-      { label: "Merged PRs", value: "51" },
+      { label: "REST endpoints", value: "21" },
+      { label: "xUnit tests", value: "54" },
+      { label: "Merged PRs", value: "70" },
     ],
     links: [
       { label: "Live app", href: "https://fitmanager.matiassauan.com/" },
